@@ -1,0 +1,50 @@
+#define BLYNK_TEMPLATE_ID "TMPL3Ut4d1Vp0"
+#define BLYNK_TEMPLATE_NAME "Automatic Fish Feeder"
+#define BLYNK_AUTH_TOKEN "CsRtBfU1aGQsb6EaWAjN0S6j7NzKyAnQ"
+
+#include <ESP8266WiFi.h>
+#include <BlynkSimpleEsp8266.h>
+#include <Servo.h>
+
+char ssid[] = "vivo T3 Ultra";
+char pass[] = "ethukula";
+
+Servo feederServo;
+
+// Servo connected to D4 (GPIO2)
+#define SERVO_PIN D4
+
+BLYNK_WRITE(V0)
+{
+  int value = param.asInt();
+
+  if (value == 1)
+  {
+    Serial.println("Feeding Fish...");
+
+    feederServo.write(180);   // Open food gate
+    delay(5000);             // Wait 5 second
+
+    feederServo.write(0);    // Close food gate
+    delay(500);
+
+    Serial.println("Feeding Complete");
+  }
+}
+
+void setup()
+{
+  Serial.begin(115200);
+
+  feederServo.attach(SERVO_PIN);
+  feederServo.write(0);
+
+  Blynk.begin(BLYNK_AUTH_TOKEN, ssid, pass);
+
+  Serial.println("Connected to Blynk");
+}
+
+void loop()
+{
+  Blynk.run();
+}
